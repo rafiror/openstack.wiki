@@ -141,6 +141,8 @@ SCREEN_LOGDIR=$DEST/logs/screen
 * SCREEN_LOGDIR : 各サービスはscreen上で実行されますが、各サービスが実行中に出力した内容をログとして保存するディレクトリを指定します。これを指定しないとログを容易に見ることが難しくなりますので、必ず指定しましょう
 
 
+次はブランチの指定になります。
+
 ```
 NOVA_BRANCH=refs/tags/2014.1.b1
 GLANCE_BRANCH=refs/tags/2014.1.b1
@@ -150,6 +152,17 @@ CINDER_BRANCH=refs/tags/2014.1.b1
 NEUTRON_BRANCH=refs/tags/2014.1.b1
 CEILOMETER_BRANCH=refs/tags/2014.1.b1
 HEAT_BRANCH=refs/tags/2014.1.b1
+```
+
+基本的には上記のように`*_BRANCH`にブランチ名を指定します。
+ブランチをstable/havanaにしたければ、
+```
+NOVA_BRANCH=stable/havana
+```
+
+タグ（下記はIcehouse-1）で指定したければ、
+```
+NOVA_BRANCH=refs/tags/2014.1.b1
 ```
 
 # Devstackが動かない
