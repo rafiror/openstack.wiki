@@ -293,7 +293,34 @@ ERROR neutron.plugins.openvswitch.agent.ovs_neutron_agent [-] Failed to create O
 
 つまり、Ubuntu 12.04.3のOVSは古いからバージョン上げろよ！ってことですね。  
 さすがにOVSのバージョンを上げることをDevstack入門を読んでいる人にはオススメできないので、  
-Ubuntu 13.10を使う方針に切り替えます。
+Ubuntu 13.10を使う方針に切り替えます。今度は初めからDevstackのブランチをstable/havanaにセット。
 
+また、どっかで詰まるんだろうなーと思ってたら、
+```
+stack.sh completed in 738 seconds.
+```
 
+一発終了…screenのログにもエラーは吐かれてない。そんな、ばかな…。  
+と思ったら、WebGUIにアクセスしようとしてハマった。  
+403が返ってくる。horizonのログを見ると下記のようなエラーが…。
 
+```
+client denied by server configuration: /opt/stack/horizon/openstack_dashboard/wsgi/django.wsgi
+```
+
+調べてみると[バグ報告](https://bugs.launchpad.net/devstack/+bug/1243075)が上がっていた。  
+masterには修正がマージされているようだけど、stable/havanaにはバックポートされていない。  
+仕方ないので`/etc/apache2/sites-available/horizon.conf`を下記のように修正してapache2を再起動。
+
+```
+    <Directory /opt/stack/horizon/>
+        Options Indexes FollowSymLinks MultiViews
+        
+        AllowOverride None
+        Order allow,deny
+        allow from all
+        Require all granted
+    </Directory>
+```
+
+WebGUIにもアクセスできるようになり、大丈夫そう。
