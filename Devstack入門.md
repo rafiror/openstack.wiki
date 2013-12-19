@@ -30,7 +30,7 @@ Devstackを動かす前に必ずこのファイルを作って適切な設定を
 
 ## localrc
 localrcに設定する基本的な項目はそれほど多くありません。  
-サンプルも`samples/localrc`にありますので、参考にできます。
+サンプルも`samples/localrc`にありますので、参考にできます。  
 ただ、設定する項目に関する情報が乏しいですので、ある程度解説します。  
 基本的じゃない項目についても様々な設定が可能ですが、ドキュメントはまとめられてないのでソースを読みましょう…。
 
@@ -194,6 +194,30 @@ OVS_PHYSICAL_BRIDGE=br-ex
 * ENABLE_TENANT_TUNNELS : 仮想NWとしてGREを使うように指定します
 * PHYSICAL_NETWORK : 外部NWを識別するために用います
 * OVS_PHYSICAL_BRIDGE : ホストマシンにOVSを使ってブリッジを作成しますが、その際のブリッジ名になります
+
+ここまで解説した内容でだいたい基本的なDevstackの設定は網羅できたかと思います。  
+ただ、ここに収まらない設定もいくつかありますので紹介します。
+
+### localrc Tips
+* RECLONE : デフォルトはFalseになっており、stack.shを実行した際に指定ディレクトリにすでにOpenStackのソースが存在すると再ダウンロードはしません。これをTrueにすることで最新のソースを取得するようになります
+* no_proxy : プロキシ設定をしているマシンでDevstackを実行すると自身へのcurlコマンド等でプロキシを無効にしなければならないものがあります。プロキシ設定をしている人はここに${HOST_IP}などを設定しておきましょう
+* OFFLINE : これはオフライン環境用の設定でデフォルトはFalseです。TrueにすることでDevstackがパッケージの更新などでネット接続をすることを防ぎます
+* GIT_BASE : 最近になってgithubへのアクセスがhttpsからsshに指定が変わりました。プロキシ等でsshが抜けれないという人は`GIT_BASE=https://github.com`のように指定すればhttpsでソースを取得できます
+* NOVA_REPO,NEUTRON_REPO,CINDER_REPO,etc : デフォルトではOpenStack公式のレポジトリからソースをダウンロードしますが、ここに任意のレポジトリのURLを指定すれば、そのレポジトリからソースをダウンロードしてくれます
+
+最後にマルチノードでOpenStackを構成した際の設定が下記になります。　　
+下記の設定を分散ノード上のlocalrcで設定する。サービスのホストとなるノードでは設定の必要ない。
+
+```
+MULTI_HOST=1
+SERVICE_HOST=192.168.1.1
+MYSQL_HOST=$SERVICE_HOST
+RABBIT_HOST=$SERVICE_HOST
+```
+
+* MULTI_HOST : マルチノード構成であることを示すフラグになります
+* SERVICE_HOST : 各サービスのホストとなるマシンのIPアドレスを指定する
+* MYSQL_HOST,RABBIT_HOST : Mysql, RabbitmqのIPアドレスを指定する
 
 
 # Devstackが動かない
