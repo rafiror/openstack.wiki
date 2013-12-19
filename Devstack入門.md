@@ -200,7 +200,7 @@ OVS_PHYSICAL_BRIDGE=br-ex
 
 ### localrc Tips
 * RECLONE : デフォルトはFalseになっており、stack.shを実行した際に指定ディレクトリにすでにOpenStackのソースが存在すると再ダウンロードはしません。これをTrueにすることで最新のソースを取得するようになります
-* no_proxy : プロキシ設定をしているマシンでDevstackを実行すると自身へのcurlコマンド等でプロキシを無効にしなければならないものがあります。プロキシ設定をしている人はここに${HOST_IP}などを設定しておきましょう
+* no_proxy : プロキシ設定をしているマシンでDevstackを実行すると自身へのcurlコマンド等でプロキシを無効にしなければならないものがあります。プロキシ設定をしている人は`no_proxy=${HOST_IP},localhost,127.0.0.1`というような設定にしておきましょう
 * OFFLINE : これはオフライン環境用の設定でデフォルトはFalseです。TrueにすることでDevstackがパッケージの更新などでネット接続をすることを防ぎます
 * GIT_BASE : 最近になってgithubへのアクセスがhttpsからsshに指定が変わりました。プロキシ等でsshが抜けれないという人は`GIT_BASE=https://github.com`のように指定すればhttpsでソースを取得できます
 * NOVA_REPO,NEUTRON_REPO,CINDER_REPO,etc : デフォルトではOpenStack公式のレポジトリからソースをダウンロードしますが、ここに任意のレポジトリのURLを指定すれば、そのレポジトリからソースをダウンロードしてくれます
