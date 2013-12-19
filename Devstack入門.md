@@ -60,7 +60,6 @@ ENABLED_SERVICES+=,heat,h-api,h-api-cfn,h-api-cw,h-eng
 
 LOGFILE=/opt/stack/logs/stack.sh.log
 LOGDAYS=1
-LOG_COLOR=False
 SCREEN_LOGDIR=$DEST/logs/screen
 
 NOVA_BRANCH=refs/tags/2014.1.b1
@@ -134,11 +133,24 @@ ENABLED_SERVICES=g-api,g-reg,key,n-api,n-crt,n-obj,n-cpu,n-net,n-cond,cinder,c-s
 ```
 LOGFILE=/opt/stack/logs/stack.sh.log
 LOGDAYS=1
-LOG_COLOR=False
 SCREEN_LOGDIR=$DEST/logs/screen
 ```
 
-* LOGFILE : 
+* LOGFILE : Devstack実行時に吐出されるログを保存するファイルを指定します
+* LOGDAYS : ログを保存する期間を指定します。指定した期間を超えたログは削除されます
+* SCREEN_LOGDIR : 各サービスはscreen上で実行されますが、各サービスが実行中に出力した内容をログとして保存するディレクトリを指定します。これを指定しないとログを容易に見ることが難しくなりますので、必ず指定しましょう
+
+
+```
+NOVA_BRANCH=refs/tags/2014.1.b1
+GLANCE_BRANCH=refs/tags/2014.1.b1
+KEYSTONE_BRANCH=refs/tags/2014.1.b1
+HORIZON_BRANCH=refs/tags/2014.1.b1
+CINDER_BRANCH=refs/tags/2014.1.b1
+NEUTRON_BRANCH=refs/tags/2014.1.b1
+CEILOMETER_BRANCH=refs/tags/2014.1.b1
+HEAT_BRANCH=refs/tags/2014.1.b1
+```
 
 # Devstackが動かない
 
