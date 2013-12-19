@@ -134,11 +134,13 @@ ENABLED_SERVICES=g-api,g-reg,key,n-api,n-crt,n-obj,n-cpu,n-net,n-cond,cinder,c-s
 LOGFILE=/opt/stack/logs/stack.sh.log
 LOGDAYS=1
 SCREEN_LOGDIR=$DEST/logs/screen
+LOG_COLOR=False
 ```
 
 * LOGFILE : Devstack実行時に吐出されるログを保存するファイルを指定します
 * LOGDAYS : ログを保存する期間を指定します。指定した期間を超えたログは削除されます
 * SCREEN_LOGDIR : 各サービスはscreen上で実行されますが、各サービスが実行中に出力した内容をログとして保存するディレクトリを指定します。これを指定しないとログを容易に見ることが難しくなりますので、必ず指定しましょう
+* LOG_COLOR : デフォルトはTrueで、ログに色をつける指定ができます
 
 
 次はブランチの指定になります。
@@ -228,4 +230,70 @@ RABBIT_HOST=$SERVICE_HOST
 OpenStackはオープンコミュニティで毎日のようにmasterにコードがマージされます。  
 そのような中ではデグレなど日常茶飯事、デグレがデグレを呼び、デグレ地獄に陥ります。  
 Stableだったら大丈夫？甘いです。それで動けば苦労しないです。  
-という酷いことを言っていますが、最近は安定してきたように思いますので、そこまで酷い事態にはならないことが多いです。  
+また、メインであるOpenStackのコンポーネントたちに比べて、Devstackはバグの修正活動が活発ではない印象を持っています。  
+バグ報告はあるが修正のコードはない、修正コードはpushされているがレビューされない、という状態で放置されているものも多いように思います。  
+
+## 動かないDevstackを動かしてみる
+
+さて、では実際に先ほど紹介したlocalrcを使ってDevstackを動かしてみましょう。  
+OSはUbuntu 12.04.3 LTSを使います。  
+言語設定は英語、デフォルトでインストールしたパッケージはSSHのみです。  
+マルチノードも出来ますが、需要の多そうなオールインワンモデルのほうを試してみます。  
+ちなみに、マルチノード構成だとnoVNCが使えないです…バグ報告はありますがコードはマージされていないようです。
+
+基本は上記のlocalrcを使いますが、時間節約とHDD節約のため、HeatとCeilometerは外しました。  
+またIcehouse-1ではなくstable/havanaをブランチとして指定しました。  
+ホストマシンのネットワーク設定も参考に下記に示します。
+eth0はインターネット用のインターフェイス、eth1がOpenStackが主に利用するインターフェイス、  
+eth2はOpenStack内のリソースと外部NW間の通信用のインターフェイスです。
+ただし、このままではeth2はovsブリッジに接続されませんので、  
+Devstackが終了した後に`ovs-vsctl add-port br-ex eth2`を実行しましょう。
+
+```
+auto eth0
+iface eth0 inet dhcp
+
+auto eth1
+iface eth1 inet static
+ address 192.168.1.51
+ netmask 255.255.255.0
+
+auto eth2
+iface eth2 inet manual
+ up ifconfig $IFACE 0.0.0.0 up
+ down ifconfig $IFACE down
+```
+
+さて、では実際に動かしてみると…はい、一度目のエラーです。
+
+```
+glance --os-auth-token token --os-image-url http://192.168.1.51:9292 image-create --name cirros-0.3.1-x86_64-uec-kernel --is-public True --container-format aki --disk-format aki
+ ++ read data
+ Request returned failure status.
+ HTTPInternalServerError (HTTP 500)
+```
+
+どうやらglance-apiが動いてないようです。  
+早速解析しようとしたのですが、Devstackのブランチをmasterで実行していたことに気づいたので、  
+まずはDevstackのブランチをstable/havanaにして再実行。
+
+```
++ echo 'Error: Service q-agt is not running'
+Error: Service q-agt is not running
++ '[' -n /opt/stack/status/stack/q-agt.failure ']'
++ echo 'More details about the above errors can be found with screen, with ./rejoin-stack.sh'
+```
+
+はい、止まりました。先ほど停止した場所は抜けたようですが、お次はneutron-openvswitch-agentのようです。
+screenのログを見ると下記のようなエラーを吐いていました。
+
+```
+ERROR neutron.plugins.openvswitch.agent.ovs_neutron_agent [-] Failed to create OVS patch port. Cannot have tunneling enabled on this agent, since this version of OVS does not support tunnels or patch ports. Agent terminated!
+```
+
+つまり、Ubuntu 12.04.3のOVSは古いからバージョン上げろよ！ってことですね。  
+さすがにOVSのバージョンを上げることをDevstack入門を読んでいる人にはオススメできないので、  
+Ubuntu 13.10を使う方針に切り替えます。
+
+
+
