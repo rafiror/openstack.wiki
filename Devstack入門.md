@@ -220,7 +220,7 @@ RABBIT_HOST=$SERVICE_HOST
 * MYSQL_HOST,RABBIT_HOST : Mysql, RabbitmqのIPアドレスを指定する
 
 
-# Devstackが動かない
+# Devstackは動かない
 
 さて、本日の**メイントピック**です。  
 世の中のあらゆるOpenStackerは必ず一度は通る道、人によっては（私は）Devstackを動かすときには毎回通る道です。  
