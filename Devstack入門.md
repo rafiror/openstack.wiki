@@ -11,20 +11,134 @@
 # Devstackを動かす
 
 Devstackを動かすのは非常に簡単です。  
-公式ページにある通り、gitコマンドでDevstackのソースをダウンロードします。  
-``
+公式ページにある通り、gitコマンドでDevstackのソースをダウンロードします。
+
+```
 git clone https://github.com/openstack-dev/devstack.git
-``  
+```
+
 そして、下記のコマンドを実行すればDevstackは動きます。  
-``
+
+```
 cd devstack; ./stack.sh
-``  
+```
+
 **まぁこれで普通に動けば苦労しないんですけどね。**  
 Devstackを動かす上で重要になるのが、[localrc](http://devstack.org/localrc.html)というファイルです。  
-このファイルに基本的な情報を記述して動かす必要がありますが、デフォルトでは存在しません。  
+このファイルに基本的な情報を記述してDevstackディスレクトリ直下に配置して動かす必要がありますが、デフォルトでは存在しません。  
 Devstackを動かす前に必ずこのファイルを作って適切な設定を書いておきましょう。
 
 ## localrc
+localrcに設定する基本的な項目はそれほど多くありません。  
+サンプルも`samples/localrc`にありますので、参考にできます。
+ただ、設定する項目に関する情報が乏しいですので、ある程度解説します。  
+基本的じゃない項目についても様々な設定が可能ですが、ドキュメントはまとめられてないのでソースを読みましょう…。
+
+私が普段使っているlocalrcはこんな感じです。
+
+```
+HOST_IP=192.168.1.1
+DEST=/opt/stack
+
+ADMIN_PASSWORD=password
+MYSQL_PASSWORD=password
+RABBIT_PASSWORD=password
+SERVICE_PASSWORD=password
+SERVICE_TOKEN=token
+
+disable_service n-net
+enable_service q-svc
+enable_service q-agt
+enable_service q-dhcp
+enable_service q-l3
+enable_service q-meta
+enable_service neutron
+enable_service ceilometer
+enable_service q-fwaas
+enable_service q-lbaas
+ENABLED_SERVICES+=,heat,h-api,h-api-cfn,h-api-cw,h-eng
+
+LOGFILE=/opt/stack/logs/stack.sh.log
+LOGDAYS=1
+LOG_COLOR=False
+SCREEN_LOGDIR=$DEST/logs/screen
+
+NOVA_BRANCH=refs/tags/2014.1.b1
+GLANCE_BRANCH=refs/tags/2014.1.b1
+KEYSTONE_BRANCH=refs/tags/2014.1.b1
+HORIZON_BRANCH=refs/tags/2014.1.b1
+CINDER_BRANCH=refs/tags/2014.1.b1
+NEUTRON_BRANCH=refs/tags/2014.1.b1
+CEILOMETER_BRANCH=refs/tags/2014.1.b1
+HEAT_BRANCH=refs/tags/2014.1.b1
+
+FIXED_RANGE=10.0.0.0/24
+NETWORK_GATEWAY=10.0.0.1
+FLOATING_RANGE=172.24.1.0/24
+PUBLIC_NETWORK_GATEWAY=172.24.1.1
+
+ENABLE_TENANT_TUNNELS=True
+PHYSICAL_NETWORK=physnet1
+OVS_PHYSICAL_BRIDGE=br-ex
+```
+
+では、細かく見ていきましょう。
+
+```
+HOST_IP=192.168.1.1
+DEST=/opt/stack
+
+ADMIN_PASSWORD=password
+MYSQL_PASSWORD=password
+RABBIT_PASSWORD=password
+SERVICE_PASSWORD=password
+SERVICE_TOKEN=token
+```
+
+* HOST_IP : Devstackを動かしているマシンのIPアドレスを指定します
+* DEST : OpenStackのソースをダウンロードする場所を指定します。デフォルト値で`/opt/stack`が指定されます
+* ADMIN_PASSWORD : OpenStackでは"ADMINユーザ"と"ADMINではないユーザ"の二通りに別れるのですが、DevstackがOpenStackの資源を作る際に利用するADMINユーザのパスワードを指定します
+* MYSQL_PASSWORD, RABBIT_PASSWORD : Mysql, Rabbitmqにログインするためのパスワードを指定します
+* SERVICE_PASSWORD : 各サービスはKeystoneによる認証を利用するために、サービス自体をKeystoneに登録します。その際に用いるパスワードを指定します
+* SERVICE_TOKEN : Keystoneを利用する際に使います
+
+
+では、次です。どのようなサービスを利用するのかを指定します。
+
+```
+disable_service n-net
+enable_service q-svc
+enable_service q-agt
+enable_service q-dhcp
+enable_service q-l3
+enable_service q-meta
+enable_service neutron
+enable_service ceilometer
+enable_service q-fwaas
+enable_service q-lbaas
+ENABLED_SERVICES+=,heat,h-api,h-api-cfn,h-api-cw,h-eng
+```
+
+* disable_service : 利用しないサービスを指定します。ここではNW周りはNeutronを使うのでnova-networkは使わないという指定をしています
+* enable_service : 利用するサービスを指定します。ただし、デフォルトで基本的なサービスはenableとなっています。現状でデフォルトで利用する設定になっているサービスは下記になります。
+
+```
+ENABLED_SERVICES=g-api,g-reg,key,n-api,n-crt,n-obj,n-cpu,n-net,n-cond,cinder,c-sch,c-api,c-vol,n-sch,n-novnc,n-xvnc,n-cauth,horizon,rabbit,tempest,mysql
+```
+
+上記を見てわかるとおり、`ENABLED_SERVICES=*`というような書き方でもサービスを指定できます。
+
+
+次はログに関する設定です。
+
+```
+LOGFILE=/opt/stack/logs/stack.sh.log
+LOGDAYS=1
+LOG_COLOR=False
+SCREEN_LOGDIR=$DEST/logs/screen
+```
+
+* LOGFILE : 
 
 # Devstackが動かない
 
