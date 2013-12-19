@@ -207,8 +207,8 @@ OVS_PHYSICAL_BRIDGE=br-ex
 * GIT_BASE : 最近になってgithubへのアクセスがhttpsからsshに指定が変わりました。プロキシ等でsshが抜けれないという人は`GIT_BASE=https://github.com`のように指定すればhttpsでソースを取得できます
 * NOVA_REPO,NEUTRON_REPO,CINDER_REPO,etc : デフォルトではOpenStack公式のレポジトリからソースをダウンロードしますが、ここに任意のレポジトリのURLを指定すれば、そのレポジトリからソースをダウンロードしてくれます
 
-最後にマルチノードでOpenStackを構成した際の設定が下記になります。　　
-下記の設定を分散ノード上のlocalrcで設定する。サービスのホストとなるノードでは設定の必要ない。
+最後にマルチノードでOpenStackを構成した際の設定が下記になります。  
+この設定を分散ノード上のlocalrcでのみ設定する。サービスのホストとなるノードでは設定の必要ない。
 
 ```
 MULTI_HOST=1
@@ -243,9 +243,9 @@ OSはUbuntu 12.04.3 LTSを使います。
 
 基本は上記のlocalrcを使いますが、時間節約とHDD節約のため、HeatとCeilometerは外しました。  
 またIcehouse-1ではなくstable/havanaをブランチとして指定しました。  
-ホストマシンのネットワーク設定も参考に下記に示します。
+ホストマシンのネットワーク設定も参考に下記に示します。  
 eth0はインターネット用のインターフェイス、eth1がOpenStackが主に利用するインターフェイス、  
-eth2はOpenStack内のリソースと外部NW間の通信用のインターフェイスです。
+eth2はOpenStack内のリソースと外部NW間の通信用のインターフェイスです。  
 ただし、このままではeth2はovsブリッジに接続されませんので、  
 Devstackが終了した後に`ovs-vsctl add-port br-ex eth2`を実行しましょう。
 
@@ -284,7 +284,7 @@ Error: Service q-agt is not running
 + echo 'More details about the above errors can be found with screen, with ./rejoin-stack.sh'
 ```
 
-はい、止まりました。先ほど停止した場所は抜けたようですが、お次はneutron-openvswitch-agentのようです。
+はい、止まりました。先ほど停止した場所は抜けたようですが、お次はneutron-openvswitch-agentのようです。  
 screenのログを見ると下記のようなエラーを吐いていました。
 
 ```
@@ -313,14 +313,45 @@ masterには修正がマージされているようだけど、stable/havanaに�
 仕方ないので`/etc/apache2/sites-available/horizon.conf`を下記のように修正してapache2を再起動。
 
 ```
-    <Directory /opt/stack/horizon/>
-        Options Indexes FollowSymLinks MultiViews
-        
-        AllowOverride None
-        Order allow,deny
-        allow from all
-        Require all granted
-    </Directory>
+<Directory /opt/stack/horizon/>
+      Options Indexes FollowSymLinks MultiViews
+      Require all granted
+      AllowOverride None
+      Order allow,deny
+      allow from all
+      
+  </Directory>
 ```
 
-WebGUIにもアクセスできるようになり、大丈夫そう。
+WebGUIにもアクセスできるようになり、大丈夫そう？  
+いやいや、そんな甘いことはない。Neutronがご機嫌斜めに…。  
+リソースの取得は出来るけど、リソースを作ることが出来ない…なんだこれは。  
+タイムアップも近づいてきていたので、一度Devstackを止めて再度実行。  
+先ほど設定した項目はクリアされるので、stack.sh自体は無事に終わると思いきや。
+
+```
+++ neutron net-create --tenant_id 2be8a3bd46c641edb563ec759746bd0c private
+++ grep ' id '
+++ get_field 2
+++ read data
+```
+
+ここでneutronからの応答を待ち続ける。  
+先ほどの現象が直っていない？screen-q-svc.logを見ると下記のようにrabbitmqに接続してログが止まっている。  
+rabbitmq周りで何か問題があったのか？
+
+```
+INFO neutron.openstack.common.rpc.common [-] Connected to AMQP server on localhost:5672
+```
+
+うーん、もうちょっと調べたいけど時間切れ！  
+結論、**やっぱりDevstackは動かない**。
+
+# まとめ
+
+入門というタイトルを冠しておきながら、動かないという酷い記事なってしまい申し訳ありません。  
+この記事で伝えたかったことは、**私のDevstackに対する闇**、というわけではなくDevstackに対する基本的な理解と  
+実際に使う際に出る問題に対して各種logや[launchpad](https://bugs.launchpad.net/devstack/+bugs)を活用すれば、ちゃんと動きますよ、ということだったんです。  
+結果的に動きませんでしたけど。まさか本当に動かないとは…。
+
+本当はもっとDevstackのことで伝えたいことがあるので、適時このWikiは更新していくようにします。
