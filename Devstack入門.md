@@ -165,6 +165,37 @@ NOVA_BRANCH=stable/havana
 NOVA_BRANCH=refs/tags/2014.1.b1
 ```
 
+
+次は仮想NWの設定です。  
+Devstackは動かすとある程度のリソースを自動で作ってくれます。  
+その際にVM間のネットワークと外部接続用のネットワークを作ってくれるので、そのアドレスを指定するものです。
+```
+FIXED_RANGE=10.0.0.0/24
+NETWORK_GATEWAY=10.0.0.1
+FLOATING_RANGE=172.24.1.0/24
+PUBLIC_NETWORK_GATEWAY=172.24.1.1
+```
+
+* FIXED_RANGE : VM間の内部NWアドレスを指定します
+* NETWORK_GATEWAY : VM間の内部NWのゲートウェイアドレスを指定します
+* FLOATING_RANGE : 外部接続用のNWアドレスを指定します。ここで指定したセグメントでOpenStackのリソースは外部と通信します
+* PUBLIC_NETWORK_GATEWAY : 外部接続用のゲートウェイアドレスを指定します。ホストマシンに作られる外向けのブリッジ(br-ex)に指定されるアドレスになります
+
+
+次は個人的な設定項目になります。  
+私は普段、GREで仮想NWを構築するようにしており、その際に用いる設定です。
+
+```
+ENABLE_TENANT_TUNNELS=True
+PHYSICAL_NETWORK=physnet1
+OVS_PHYSICAL_BRIDGE=br-ex
+```
+
+* ENABLE_TENANT_TUNNELS : 仮想NWとしてGREを使うように指定します
+* PHYSICAL_NETWORK : 外部NWを識別するために用います
+* OVS_PHYSICAL_BRIDGE : ホストマシンにOVSを使ってブリッジを作成しますが、その際のブリッジ名になります
+
+
 # Devstackが動かない
 
 さて、本日の**メイントピック**です。  
