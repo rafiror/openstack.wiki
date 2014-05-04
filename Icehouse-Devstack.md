@@ -9,13 +9,14 @@ Ubuntu14.04をインストール後に下記のコマンドを実行してdevsta
 ```
 sudo apt-get install git
 git clone https://github.com/openstack-dev/devstack.git
+cd devstack
 git checkout -b stable/icehouse origin/stable/icehouse
 ```
 
 localrcは下記を用います。
 ちなみにIcehouseからheatはデフォルトでインストールされるようになりました。
 同じタイミングで正式プロジェクトになったceilometerは未だのようです。
-heatに比べるとceilometerはあまり活発でない印象ですね。
+heatに比べるとceilometerはあまりコミュニティ活動が活発でない印象ですね。
 
 ```
 HOST_IP=127.0.0.1
