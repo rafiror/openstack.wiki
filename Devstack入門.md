@@ -208,12 +208,12 @@ PUBLIC_NETWORK_GATEWAY=172.24.1.1
 * PUBLIC_NETWORK_GATEWAY : 外部接続用のゲートウェイアドレスを指定します。ホストマシンに作られる外向けのブリッジ(br-ex)に指定されるアドレスになります
 
 ```
-RECLONE=True
+RECLONE=yes
 OFFLINE=True
 GIT_BASE=https://git.openstack.org
 ```
 
-* RECLONE : デフォルトはFalseになっており、stack.shを実行した際に指定ディレクトリにすでにOpenStackのソースが存在すると再ダウンロードはしません。これをTrueにすることで最新のソースを取得するようになります
+* RECLONE : デフォルトは空になっており、stack.shを実行した際に指定ディレクトリにすでにOpenStackのソースが存在すると再ダウンロードはしません。これをyesにすることで最新のソースを取得するようになります
 * OFFLINE : これはオフライン環境用の設定でデフォルトはFalseです。TrueにすることでDevstackがパッケージの更新などでネット接続をすることを防ぎます
 * GIT_BASE : OpenStackソースへのアクセスはgitプロトコルを使ったURL(git://git.openstack.org)を使いますが、プロキシ等でgitポートが抜けれないという人は`GIT_BASE=https://git.openstack.org`のように指定すればhttpsでソースを取得できます
 * NOVA_REPO,NEUTRON_REPO,CINDER_REPO,etc : デフォルトではOpenStack公式のレポジトリからソースをダウンロードしますが、ここに任意のレポジトリのURLを指定すれば、そのレポジトリからソースをダウンロードしてくれます
