@@ -48,7 +48,6 @@ ADMIN_PASSWORD=password
 MYSQL_PASSWORD=password
 RABBIT_PASSWORD=password
 SERVICE_PASSWORD=password
-SERVICE_TOKEN=token
 
 disable_service n-net
 enable_service q-svc
@@ -111,7 +110,6 @@ ADMIN_PASSWORD=password
 MYSQL_PASSWORD=password
 RABBIT_PASSWORD=password
 SERVICE_PASSWORD=password
-SERVICE_TOKEN=token
 ```
 
 * HOST_IP : Devstackを動かしているマシンのIPアドレスを指定します
@@ -119,7 +117,6 @@ SERVICE_TOKEN=token
 * ADMIN_PASSWORD : OpenStackでは"ADMINユーザ"と"ADMINではないユーザ"の二通りに別れるのですが、DevstackがOpenStackの資源を作る際に利用するADMINユーザのパスワードを指定します
 * MYSQL_PASSWORD, RABBIT_PASSWORD : Mysql, Rabbitmqにログインするためのパスワードを指定します
 * SERVICE_PASSWORD : 各サービスはKeystoneによる認証を利用するために、サービス自体をKeystoneに登録します。その際に用いるパスワードを指定します
-* SERVICE_TOKEN : Keystoneを利用する際に使います
 
 ```
 disable_service n-net
