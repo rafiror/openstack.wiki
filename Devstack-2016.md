@@ -52,7 +52,7 @@ MYSQL_PASSWORD=mysql
 RABBIT_PASSWORD=rabbitmq
 ADMIN_PASSWORD=secret
 SERVICE_PASSWORD=secret
-ENABLED_SERVICES=key,n-api,n-cpu,n-cond,n-sch,n-novnc,n-cauth,g-api,g-reg,q-svc,q-agt,q-dhcp,q-l3,q-meta,rabbit,mysql
+ENABLED_SERVICES=key,n-api,n-cpu,n-cond,n-sch,n-novnc,n-cauth,placement-api,placement-client,g-api,g-reg,q-svc,q-agt,q-dhcp,q-l3,q-meta,rabbit,mysql
 ```
 
 これだけで仮想ネットワーク付きのVMを起動して、VNCもしくはSSHでVMに接続して簡単な動作チェックが可能です。
@@ -62,3 +62,7 @@ ENABLED_SERVICES=key,n-api,n-cpu,n-cond,n-sch,n-novnc,n-cauth,g-api,g-reg,q-svc,
 # おまけ
 
 これは2016年のトピックというわけではないですが、昔に比べてネットワーク設定周りが楽になりました。devstackを利用する開発者は自分の手元の端末（ラップトップなど）においてVagrantなどで（VirtualBoxの）VMを立ててdevstackを動かしてテストすることが多いですが、その際にNova instanceから外部NW（インターネット）へ出ていくところの設定が少しテクニカルな要素があり、またVMにNICを複数つけて色々考えないといけないのは煩わしい作業でした。しかし、今のdevstackはNICが1つしかないVM上に作ったNova instanceにシンプルに外部NW接続を提供できます。例えば、インターネットに接続しているNIC1つしかないVM上で前章の設定でdevstackを動かしNova instanceを起動した際には、特になんの設定もなくNova Instanceからインターネットへアクセスすることができるようになりました。
+
+# 追記(2/5)
+
+NovaのPlacement APIが必須となったのでlocal.confにその設定(placement-api,placement-client)を追記
